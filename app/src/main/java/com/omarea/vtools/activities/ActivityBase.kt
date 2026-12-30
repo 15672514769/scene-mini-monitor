@@ -10,6 +10,7 @@ import androidx.appcompat.widget.Toolbar
 import com.omarea.Scene
 import com.omarea.common.shell.KeepShellPublic
 import com.omarea.common.ui.ThemeMode
+import com.omarea.utils.RecentsHelper
 import com.omarea.vtools.R
 
 open class ActivityBase : AppCompatActivity() {
@@ -49,14 +50,19 @@ open class ActivityBase : AppCompatActivity() {
         finishAfterTransition()
     }
 
+    override fun onResume() {
+        super.onResume()
+        // 按“不在最近任务中显示”开关，同步所有任务卡片的可见性
+        try {
+            RecentsHelper.apply(this)
+        } catch (ex: Exception) {
+        }
+    }
+
     protected fun excludeFromRecent() {
         try {
-            val service = this.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
-            for (task in service.appTasks) {
-                if (task.taskInfo.id == this.taskId) {
-                    task.setExcludeFromRecents(true)
-                }
-            }
+            // 遵循开关：开启则隐藏，关闭则保持显示（原逻辑是退出时无条件隐藏）
+            RecentsHelper.apply(this)
         } catch (ex: Exception) {
         }
     }

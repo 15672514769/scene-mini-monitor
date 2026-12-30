@@ -11,40 +11,36 @@ class ScreenOffCleanup(private val context: Context) : IEventReceiver {
         return eventType == EventType.SCREEN_OFF || eventType == EventType.SCREEN_ON
     }
 
-    private val status = booleanArrayOf(false, false, false, false, false)
+    private val status = booleanArrayOf(false, false, false, false)
+
     override fun onReceive(eventType: EventType, data: HashMap<String, Any>?) {
         Scene.post {
             if (eventType == EventType.SCREEN_OFF) {
-                status[0] = FloatMonitorMini.show == true
-                status[1] = FloatTaskManager.show == true
-                status[2] = FloatMonitorThreads.show == true
-                status[3] = FloatFpsWatch.show == true
-                status[4] = FloatMonitor.show == true
+                status[0] = FloatTaskManager.show == true
+                status[1] = FloatMonitorThreads.show == true
+                status[2] = FloatFpsWatch.show == true
+                status[3] = FloatMonitor.show == true
 
-                FloatMonitorMini(context).hidePopupWindow()
                 FloatTaskManager(context).hidePopupWindow()
+                FloatMonitorThreads(context).hidePopupWindow()
                 FloatFpsWatch(context).hidePopupWindow()
                 FloatMonitor(context).hidePopupWindow()
-                FloatMonitorThreads(context).hidePopupWindow()
+                // 迷你监视器（胶囊）不在这里隐藏：它自己只在息屏时暂停采样，view 保留，亮屏即见
             } else if (eventType == EventType.SCREEN_ON) {
                 Scene.postDelayed({
                     if (status[0]) {
-                        FloatMonitorMini(context).showPopupWindow()
+                        FloatTaskManager(context).showPopupWindow()
                         status[0] = false
                     }
                     if (status[1]) {
-                        FloatTaskManager(context).showPopupWindow()
+                        FloatMonitorThreads(context).showPopupWindow()
                         status[1] = false
                     }
                     if (status[2]) {
-                        FloatMonitorThreads(context).showPopupWindow()
-                        status[2] = false
-                    }
-                    if (status[3]) {
                         FloatFpsWatch(context).showPopupWindow()
                         status[2] = false
                     }
-                    if (status[4]) {
+                    if (status[3]) {
                         FloatMonitor(context).showPopupWindow()
                         status[3] = false
                     }
@@ -57,10 +53,8 @@ class ScreenOffCleanup(private val context: Context) : IEventReceiver {
         get() = false
 
     override fun onSubscribe() {
-
     }
 
     override fun onUnsubscribe() {
-
     }
 }

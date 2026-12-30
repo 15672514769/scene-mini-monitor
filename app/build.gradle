@@ -12,32 +12,15 @@ android {
     dataBinding {
         enabled =true
     }
-    signingConfigs {
-        omarea_Signing {
-            keyAlias 'omarea.com'
-            keyPassword 'asdf1234'
-            storeFile file('D:/omoarea.jks')
-            storePassword 'asdf1234'
-        }
-    }
-    compileSdkVersion 30
-    buildToolsVersion '29.0.2'
+    compileSdkVersion 33
+    buildToolsVersion '34.0.0'
     defaultConfig {
         resConfigs "zh"
         applicationId "com.omarea.vtools"
         minSdkVersion 23
         targetSdkVersion 29
-        versionCode 202111261
+        versionCode 202111265
         versionName "5.0.0 Alpha"
-        externalNativeBuild {
-            cmake {
-                cppFlags ""
-            }
-        }
-        ndk {
-            // abiFilters "armeabi", "armeabi-v7a", "arm64-v8a", "x86", "x86_64", "mips", "mips64"
-            abiFilters "arm64-v8a"
-        }
     }
     buildTypes {
         release {
@@ -45,7 +28,7 @@ android {
             zipAlignEnabled true
             debuggable false
             jniDebuggable = false
-            // signingConfig signingConfigs.omarea_Signing
+            signingConfig signingConfigs.debug
         }
         release_mini {
             shrinkResources true
@@ -56,7 +39,7 @@ android {
             jniDebuggable = false
         }
         debug {
-            // signingConfig signingConfigs.omarea_Signing
+            signingConfig signingConfigs.debug
             minifyEnabled false
             debuggable true
             jniDebuggable = false
@@ -72,13 +55,6 @@ android {
         }
     }
     */
-    externalNativeBuild {
-        cmake {
-            path "src/main/cpp/CMakeLists.txt"
-            version "3.10.2"
-        }
-    }
-    ndkVersion '21.0.6113669'
 }
 
 dependencies {

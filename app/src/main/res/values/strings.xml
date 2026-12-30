@@ -534,4 +534,6 @@
 
     <string name="miui_thermal_desc">点击右上角的菜单，选择并编辑温控文件，编辑完成后点击保存~\n\n注意：随着安卓系统不断更新，要修改系统分区变得越来越困难，可能修改无法成功保存，或重启后即被自动还原，建议使用magisk模块来完成温控修改！\n\n温控文件一般是在/system/etc或/vendor/etc目录下，名称以“thermal”开头，后缀为“.conf”</string>
     <string name="monitor_process_unsupported">进程管理器暂未兼容你的手机！</string>
+    <string name="settings_hide_from_recents">不在最近任务中显示</string>
+    <string name="settings_hide_from_recents_desc">开启后 Scene 不会出现在最近任务列表里，清后台时也划不到它；前台服务与 root 保活不受影响。关闭后恢复显示。</string>
 </resources>

@@ -16,6 +16,7 @@ import com.omarea.data.EventType
 import com.omarea.shell_utils.AppErrorLogcatUtils
 import com.omarea.store.SpfConfig
 import com.omarea.utils.CommonCmds
+import com.omarea.utils.RecentsHelper
 import com.omarea.vtools.R
 import kotlinx.android.synthetic.main.activity_other_settings.*
 
@@ -37,6 +38,12 @@ class ActivityOtherSettings : ActivityBase() {
 
         setBackArrow()
 
+        settings_hide_from_recents.isChecked = RecentsHelper.isHideFromRecents(this)
+        settings_hide_from_recents.setOnClickListener {
+            RecentsHelper.setHideFromRecents(this, (it as Switch).isChecked)
+        }
+
+        settings_disable_selinux.setChecked(spf.getBoolean(SpfConfig.GLOBAL_SPF_DISABLE_ENFORCE, false))
         settings_disable_selinux.setOnClickListener {
             if (settings_disable_selinux.isChecked) {
                 KeepShellPublic.doCmdSync(CommonCmds.DisableSELinux)

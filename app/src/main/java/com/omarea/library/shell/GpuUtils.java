@@ -85,39 +85,83 @@ public class GpuUtils {
         }
     }
 
+    private static final String[] GPU_LOAD_CANDIDATES = new String[]{
+            // 骁龙（新平台 / 旧平台）
+            "/sys/class/kgsl/kgsl-3d0/gpu_busy_percentage",
+            "/sys/class/kgsl/kgsl-3d0/devfreq/gpu_load",
+            "/sys/class/kgsl/kgsl-3d0/gpubusy",
+            "/sys/class/kgsl/kgsl-3d0/gpuload",
+            "/sys/kernel/gpu/gpu_busy",
+            // 麒麟 / Mali
+            "/sys/class/devfreq/gpufreq/mali_ondemand/utilisation",
+            // 天玑
+            "/sys/kernel/ged/hal/gpu_utilization",
+            "/sys/kernel/debug/ged/hal/gpu_utilization",
+            "/sys/module/ged/parameters/gpu_loading"
+    };
+
+    /**
+     * GPU 负载 0..100，失败 -1。
+     * 修复：部分机型首个存在的节点恒为 0（或格式为 "busy total" 双值），旧逻辑会一直返回 0。
+     * 现在先读上次有效路径，得到 0/无效时轮询其它候选；解析兼容 "66"、"66%"、"62.5"、"busy total"。
+     */
     public static int getGpuLoad() {
         if (GPU_LOAD_PATH == null) {
-            String[] paths = new String[]{
-                    // 旧骁龙
-                    "/sys/kernel/gpu/gpu_busy",
-                    // 骁龙
-                    "/sys/class/kgsl/kgsl-3d0/devfreq/gpu_load",
-                    "/sys/class/kgsl/kgsl-3d0/gpu_busy_percentage",
-                    "/sys/class/kgsl/kgsl-3d0/gpuload",
-
-                    "/sys/class/devfreq/gpufreq/mali_ondemand/utilisation", // 麒麟
-                    "/sys/kernel/debug/ged/hal/gpu_utilization", // 天玑820（cat /sys/kernel/debug/ged/hal/gpu_utilization | cut -f1 -d ' '）
-                    "/sys/kernel/ged/hal/gpu_utilization", // 天玑1100 1200（cat /sys/kernel/ged/hal/gpu_utilization | cut -f1 -d ' '）
-                    "/sys/module/ged/parameters/gpu_loading" // 天玑820 数值比较好看，但是值经常为0，莫名其妙
-            };
             GPU_LOAD_PATH = "";
-            for (String path : paths) {
+            for (String path : GPU_LOAD_CANDIDATES) {
                 if (RootFile.INSTANCE.fileExists(path)) {
                     GPU_LOAD_PATH = path;
                     break;
                 }
             }
         }
+        int value = readGpuLoad(GPU_LOAD_PATH);
+        if (value > 0) {
+            return value;
+        }
+        for (String path : GPU_LOAD_CANDIDATES) {
+            if (path.equals(GPU_LOAD_PATH)) continue;
+            if (!RootFile.INSTANCE.fileExists(path)) continue;
+            int v = readGpuLoad(path);
+            if (v > 0) {
+                GPU_LOAD_PATH = path;
+                return v;
+            }
+        }
+        return value >= 0 ? value : -1;
+    }
 
-        if (GPU_LOAD_PATH.equals("")) {
+    private static int readGpuLoad(String path) {
+        if (path == null || path.isEmpty()) return -1;
+        try {
+            String load = KernelProrp.INSTANCE.getProp(path);
+            return parseGpuLoad(load);
+        } catch (Exception ex) {
             return -1;
-        } else {
-            String load = KernelProrp.INSTANCE.getProp(GPU_LOAD_PATH);
-            try {
-                return Integer.parseInt(load.replace("%", "").trim().split(" ")[0]);
-            } catch (Exception ex) {
+        }
+    }
+
+    private static int parseGpuLoad(String raw) {
+        if (raw == null) return -1;
+        String s = raw.replace("%", " ").trim();
+        if (s.isEmpty() || s.equalsIgnoreCase("error")) return -1;
+        String[] parts = s.split("\\s+");
+        try {
+            if (parts.length >= 2) {
+                double a = Double.parseDouble(parts[0]);
+                double b = Double.parseDouble(parts[1]);
+                if (b > 0 && a >= 0 && a <= b * 1.01d) {
+                    int p = (int) Math.round(a * 100.0d / b);
+                    if (p >= 0 && p <= 100) return p;
+                }
+                if (a >= 0 && a <= 100) return (int) Math.round(a);
                 return -1;
             }
+            double v = Double.parseDouble(parts[0]);
+            if (v >= 0 && v <= 100) return (int) Math.round(v);
+            return -1;
+        } catch (Exception ex) {
+            return -1;
         }
     }
 

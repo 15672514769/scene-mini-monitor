@@ -20,6 +20,21 @@
             <LinearLayout style="@style/ListCardItem">
 
                 <Switch
+                    android:id="@+id/settings_hide_from_recents"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/settings_hide_from_recents" />
+
+                <TextView
+                    style="@style/textSmall"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/settings_hide_from_recents_desc" />
+            </LinearLayout>
+
+            <LinearLayout style="@style/ListCardItem">
+
+                <Switch
                     android:id="@+id/settings_disable_selinux"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"

@@ -1,12 +1,20 @@
 package com.omarea.vtools
 
-class SceneJNI {
-    external fun getKernelPropLong(path: String): Long
+import java.io.BufferedReader
+import java.io.File
+import java.io.FileReader
 
-    companion object {
-        // Used to load the 'native-lib' library on application startup.
-        init {
-            System.loadLibrary("native-lib")
+class SceneJNI {
+    fun getKernelPropLong(path: String): Long {
+        return try {
+            val f = File(path)
+            if (!f.exists()) return -1
+            val br: BufferedReader = BufferedReader(FileReader(f))
+            val line = br.readLine()
+            br.close()
+            line?.trim()?.toLongOrNull() ?: -1
+        } catch (ex: Exception) {
+            -1
         }
     }
 }
